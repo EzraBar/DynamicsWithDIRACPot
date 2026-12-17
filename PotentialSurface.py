@@ -16,7 +16,7 @@ DATA_DIR = os.path.dirname(os.path.abspath(__file__))
 POT_FILE = 'potentials_equal_grid_pad64.dat'   # R | Sigma_u (X) | Pi_g | Sigma_g | Pi_u   (Hartree)
 SO_FILE = 'so_equal_grid_exp404_pad64.dat'     # R | A_u/2 | W_u | A_g/2 | W_g          (Hartree)
 DIP_FILE = 'dipoles_equal_grid_pad64.dat'      # R | d(Sg-Su) | d(Pg-Pu) | d(Su-Pg) | d(Sg-Pu)  (a.u.)
-OLD_MAT_FILE = 'dataR120N.mat'                 # only for the Coriolis L factors (CCL*), not in the new data
+# OLD_MAT_FILE = 'dataR120N.mat'                 # only for the Coriolis L factors (CCL*), not in the new data
 
 
 def LoadNewData(data_dir=DATA_DIR):
@@ -42,10 +42,10 @@ def LoadNewData(data_dir=DATA_DIR):
 
     # Coriolis L factors are not part of the new calculation: take them from the old .mat,
     # interpolated onto the new grid (constant beyond the old grid ends; -> 1 at large R).
-    old = sio.loadmat(os.path.join(data_dir, OLD_MAT_FILE))
-    r_old = old['r'].ravel()
-    for k in ('CCLSigmagPig', 'CCLSigmauPiu'):
-        data[k] = np.interp(r, r_old, old[k].ravel()).reshape(-1, 1)
+    # old = sio.loadmat(os.path.join(data_dir, OLD_MAT_FILE))
+    # r_old = old['r'].ravel()
+    # for k in ('CCLSigmagPig', 'CCLSigmauPiu'):
+        # data[k] = np.interp(r, r_old, old[k].ravel()).reshape(-1, 1)
     return data
 
 
@@ -142,20 +142,20 @@ def PotentialSurface(jmSigmaOmegaSigma, jmSigmaOmegaPi, SurfaceCase, SOcoupling,
                     if SurfaceCase[ii][0] == 'Pi':
                         if SurfaceCase[ii][1] == 'G':
                             SO[ii, ff] = float(SOcoupling) * PotentialData['SOPigPig']
-                            CC[ii, ff] = float(Ccoupling) * B  # np.zeros((n, 1))
+                            CC[ii, ff] = np.zeros((n, 1))
                         else:
                             SO[ii, ff] = float(SOcoupling) * PotentialData['SOPiuPiu']  # was -: same sign as Pi_g (H_Pi = E_Pi - A/2 in both blocks)
-                            CC[ii, ff] = float(Ccoupling) * B  # np.zeros((n, 1))
+                            CC[ii, ff] = np.zeros((n, 1))
                     else:
                         SO[ii, ff] = np.zeros((n, 1))
                         CC[ii, ff] = np.zeros((n, 1))
                 else:
                     if SurfaceCase[ii][1] == 'G':
                         SO[ii, ff] = float(SOcoupling) * PotentialData['SOSigmagPig']
-                        CC[ii, ff] = float(Ccoupling) * B * PotentialData['CCLSigmagPig']  # np.zeros((n, 1))
+                        CC[ii, ff] = np.zeros((n, 1))
                     else:
                         SO[ii, ff] = float(SOcoupling) * PotentialData['SOSigmauPiu']
-                        CC[ii, ff] = float(Ccoupling)*B * PotentialData['CCLSigmauPiu']  # np.zeros((n, 1))
+                        CC[ii, ff] = np.zeros((n, 1))
                 muCos[ii, ff] = np.zeros((n, 1))
                 muSin[ii, ff] = np.zeros((n, 1))
 
